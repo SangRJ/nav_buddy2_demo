@@ -44,17 +44,9 @@ The nav only hides links. It is not access control: in a real app, also check pe
 
 ## The library dependency
 
-The demo depends on the sibling checkout, so clone both repositories next to each other:
+The demo uses the Hex package, `{:nav_buddy2, "~> 0.4.0"}` in `mix.exs`. `import "nav_buddy2"` and `@import "nav_buddy2"` find the library's JavaScript and CSS in `deps/nav_buddy2`, because `config/config.exs` puts `deps` on esbuild's and Tailwind's `NODE_PATH`.
 
-```
-projects/
-  nav_buddy2/
-  nav_buddy2_demo/
-```
-
-`mix.exs` has `{:nav_buddy2, path: "../nav_buddy2"}`, and `config/config.exs` adds the parent directory to `NODE_PATH` so that `import "nav_buddy2"` and `@import "nav_buddy2"` find the library's JavaScript and CSS there.
-
-Once 0.4.0 is on Hex, switch to `{:nav_buddy2, "~> 0.4.0"}` in `mix.exs` and drop the last `NODE_PATH` entry in `config/config.exs`.
+To try unreleased library changes, clone both repositories next to each other, switch to `{:nav_buddy2, path: "../nav_buddy2"}` and add `Path.expand("../..", __DIR__)` to `node_path` in `config/config.exs`.
 
 ## Integration recap
 
