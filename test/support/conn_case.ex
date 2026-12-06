@@ -1,18 +1,7 @@
 defmodule NavBuddy2DemoWeb.ConnCase do
   @moduledoc """
-  This module defines the test case to be used by
-  tests that require setting up a connection.
-
-  Such tests rely on `Phoenix.ConnTest` and also
-  import other functionality to make it easier
-  to build common data structures and query the data layer.
-
-  Finally, if the test case interacts with the database,
-  we enable the SQL sandbox, so changes done to the database
-  are reverted at the end of every test. If you are using
-  PostgreSQL, you can even run database tests asynchronously
-  by setting `use NavBuddy2DemoWeb.ConnCase, async: true`, although
-  this option is not recommended for other databases.
+  Test case for tests that need a connection. The demo has no database, so
+  there is no sandbox to set up.
   """
 
   use ExUnit.CaseTemplate
@@ -31,8 +20,7 @@ defmodule NavBuddy2DemoWeb.ConnCase do
     end
   end
 
-  setup tags do
-    NavBuddy2Demo.DataCase.setup_sandbox(tags)
+  setup _tags do
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
 end

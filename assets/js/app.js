@@ -26,16 +26,11 @@ import {hooks as colocatedHooks} from "phoenix-colocated/nav_buddy2_demo"
 import topbar from "../vendor/topbar"
 
 import Alpine from "alpinejs"
-import persist from "@alpinejs/persist"
-import collapse from "@alpinejs/collapse"
+import NavBuddy2, {liveSocketDom} from "nav_buddy2"
 
-import NavBuddy2Plugin from "nav_buddy2/assets/nav_buddy2" // Import the plugin
-
-Alpine.plugin(persist)
-Alpine.plugin(collapse)
-Alpine.plugin(NavBuddy2Plugin) // Register it HERE
-
-
+// Register the NavBuddy2 plugin (store, focus trap, command palette, ...) and
+// start Alpine once, before the LiveSocket connects.
+Alpine.plugin(NavBuddy2)
 window.Alpine = Alpine
 Alpine.start()
 
@@ -44,13 +39,8 @@ const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
   hooks: {...colocatedHooks},
-  dom: {
-    onBeforeElUpdated(from, to) {
-      if (from._x_dataStack) {
-        window.Alpine.clone(from, to)
-      }
-    }
-  }
+  // Keeps Alpine state when LiveView patches the DOM.
+  dom: liveSocketDom()
 })
 
 // Show progress bar on live navigation and form submits

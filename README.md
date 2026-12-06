@@ -1,103 +1,68 @@
 # NavBuddy2 Demo
 
-A showcase application for **NavBuddy2** — the permission-aware, multi-layout navigation engine for Phoenix LiveView.
+The reference integration for [nav_buddy2](https://hex.pm/packages/nav_buddy2) 0.4.0, a permission-aware navigation component for Phoenix LiveView. Copy from this app when you set up your own.
 
-![NavBuddy2 Demo](https://via.placeholder.com/800x400?text=NavBuddy2+Demo+Preview)
+## What the demo shows
 
-## Features
+One navigation tree (`lib/nav_buddy2_demo_web/navigation.ex`) that uses every feature:
 
-- **Multiple Layouts**: Seamlessly switch between **Sidebar**, **Horizontal**, and **Auto** (responsive) modes.
-- **Client-Side Persistence**: Remembers your layout and sidebar state using Alpine.js + localStorage.
-- **DaisyUI Theming**: Fully support for light/dark modes and custom themes.
-- **Permission-Aware**: Items are automatically hidden if the user lacks the required key (e.g., `:admin`).
-- **Command Palette**: Built-in `⌘K` / `Ctrl+K` searchable navigation.
-- **3-Level Depth**: Supports complex hierarchies (Sidebar → Section → Item → Children).
+- sidebars in the icon rail, sections, and items with icons
+- children three levels deep (Home > Projects > Archived > 2025)
+- badges (number and text) with daisyUI badge classes
+- permissions on a sidebar, a section and a single item
+- `open_by_default` (Content > Editor)
+- a sidebar with a single link (Help), where the rail links straight to the page
+- an external link with `target: "_blank"` and a `method: :delete` link (Settings > Links)
+- the layout switcher (sidebar or horizontal), the collapsible panel, the mobile drawer and the command palette (Ctrl+K or Cmd+K)
 
-## Getting Started
+Every nav path has a page that explains what the entry demonstrates and shows its `NavBuddy2.Item` definition to copy (`lib/nav_buddy2_demo_web/features.ex`).
 
-To start the demo server:
+## Run it
 
-1.  Run `mix setup` to install dependencies.
-2.  Start Phoenix with `mix phx.server`.
+You need Elixir 1.15 or newer and Node.js. There is no database and no other service.
 
-Visit [`localhost:4000`](http://localhost:4000) to see the demo in action.
-
-## Key Components
-
--   **`NavBuddy2.Nav`**: The main rendering component.
--   **`NavBuddy2.Renderer.*`**: Individual renderers for Sidebar, Horizontal, and Mobile Drawer.
--   **`NavBuddy2DemoWeb.Navigation`**: Defines the navigation structure.
--   **`NavBuddy2Demo.NavPermissions`**: Handles permission logic.
-
-## Layout Modes
-
-| Mode | Description |
-| :--- | :--- |
-| **Sidebar** | Classic 2-column layout (Icon Rail + Sidebar Panel) |
-| **Horizontal** | Modern top-bar navigation with dropdowns |
-| **Auto** | Sidebar on desktop, Horizontal + Drawer on mobile |
-
-
-
-## Integration Guide
-
-This demo illustrates the following setup steps for `nav_buddy2`:
-
-1.  **Add Dependency (`mix.exs`)**:
-    ```elixir
-    {:nav_buddy2, github: "SangRJ/nav_buddy2"}
-    ```
-
-2.  **Add JS Dependency (`assets/package.json`)**:
-    ```json
-    "nav_buddy2": "file:../deps/nav_buddy2"
-    ```
-
-3.  **Configure LiveSocket (`assets/js/app.js`)**:
-    Register the Alpine plugin and configure the DOM patcher to preserve state:
-    ```javascript
-    import NavBuddy2Plugin from "nav_buddy2"
-    Alpine.plugin(NavBuddy2Plugin)
-
-    let liveSocket = new LiveSocket("/live", Socket, {
-      // ...
-      dom: {
-        onBeforeElUpdated(from, to) {
-          if (from._x_dataStack) {
-            window.Alpine.clone(from, to)
-          }
-        }
-      }
-    })
-    ```
-
-4.  **Define Navigation (`lib/my_app_web/navigation.ex`)**:
-    Create a module that returns the list of `Sidebar`, `Section`, and `Item` structs.
-
-5.  **Add to Layout (`app.html.heex`)**:
-    Wrap your main content with the `<NavBuddy2.Nav.nav>` component.
-
-## Troubleshooting
-
-### Content Duplication on Refresh
-
-If you see the navigation layouts duplicating (rendering all 3 modes at once) after a page refresh or navigation:
-
-**Cause**: Phoenix LiveView DOM patching can overwrite Alpine.js state (`_x_dataStack`), causing `x-show` directives to fail.
-
-**Fix**: Ensure your `assets/js/app.js` configures the `LiveSocket` with the `dom` option to preserve Alpine state:
-
-```javascript
-// assets/js/app.js
-let liveSocket = new LiveSocket("/live", Socket, {
-  // ... other options
-  dom: {
-    onBeforeElUpdated(from, to) {
-      if (from._x_dataStack) {
-        window.Alpine.clone(from, to)
-      }
-    }
-  }
-})
+```
+mix setup
+mix phx.server
 ```
 
+Open [localhost:4000](http://localhost:4000). `mix setup` installs the Elixir dependencies, downloads the Tailwind and esbuild binaries, runs `npm install` in `assets/` (Alpine.js) and builds the assets. On Windows, `mix` cannot start `npm.cmd` from an alias: run `npm install --prefix assets` yourself, then `mix assets.build`.
+
+Run the tests with `mix test`.
+
+## Roles
+
+The demo has no login. Pick a role with the role switcher in the top bar (or open `/demo/role/admin`, `/demo/role/editor` or `/demo/role/viewer`). The role is kept in the session.
+
+| Role | Permissions | What the nav hides |
+| :--- | :--- | :--- |
+| admin (default) | view_content, edit_content, view_reports, view_revenue, admin | nothing |
+| editor | view_content, edit_content, view_reports | Revenue, Settings |
+| viewer | view_content | Editing section, Reports, Settings |
+
+The nav only hides links. It is not access control: in a real app, also check permissions in your LiveViews and controllers (here, every page is open to every role).
+
+## The library dependency
+
+The demo depends on the sibling checkout, so clone both repositories next to each other:
+
+```
+projects/
+  nav_buddy2/
+  nav_buddy2_demo/
+```
+
+`mix.exs` has `{:nav_buddy2, path: "../nav_buddy2"}`, and `config/config.exs` adds the parent directory to `NODE_PATH` so that `import "nav_buddy2"` and `@import "nav_buddy2"` find the library's JavaScript and CSS there.
+
+Once 0.4.0 is on Hex, switch to `{:nav_buddy2, "~> 0.4.0"}` in `mix.exs` and drop the last `NODE_PATH` entry in `config/config.exs`.
+
+## Integration recap
+
+1. Add the dependency and `config :nav_buddy2, permission_resolver: MyApp.NavPermissions` (`lib/nav_buddy2_demo/nav_permissions.ex`).
+2. Describe your navigation as data (`lib/nav_buddy2_demo_web/navigation.ex`).
+3. Add `NavBuddy2.Hooks` to your `live_session` `on_mount` list, and assign `@current_user` yourself (`lib/nav_buddy2_demo_web/demo_user.ex`, `router.ex`).
+4. Render `<NavBuddy2.Nav.nav>` in your layout with `current_user` and `current_path` (`components/layouts.ex`).
+5. Add `@import "nav_buddy2";` to `assets/css/app.css` after the Tailwind import.
+6. Register the Alpine plugin and pass `liveSocketDom()` to the LiveSocket in `assets/js/app.js`, with `alpinejs` in `assets/package.json`.
+
+No LiveView needs `handle_event` clauses for the nav. The [library README](https://github.com/SangRJ/nav_buddy2#readme) has the full guide, all options and the slots.

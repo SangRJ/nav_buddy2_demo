@@ -17,12 +17,34 @@ defmodule NavBuddy2DemoWeb.Router do
   scope "/", NavBuddy2DemoWeb do
     pipe_through :browser
 
-    live_session :default, on_mount: NavBuddy2DemoWeb.NavBacking, layout: {NavBuddy2DemoWeb.Layouts, :app} do
+    live_session :default,
+      on_mount: [NavBuddy2.Hooks, NavBuddy2DemoWeb.DemoUser],
+      layout: {NavBuddy2DemoWeb.Layouts, :app} do
       live "/", RootLive
 
-      live "/projects/:type", DemoPageLive, :projects
-      live "/settings/:type", DemoPageLive, :settings
+      # Every in-app nav path has an explicit route (see NavBuddy2DemoWeb.Features).
+      live "/projects/active", FeatureLive
+      live "/projects/archived", FeatureLive
+      live "/projects/archived/2025", FeatureLive
+      live "/content/posts", FeatureLive
+      live "/content/drafts", FeatureLive
+      live "/content/media", FeatureLive
+      live "/content/editor", FeatureLive
+      live "/content/editor/templates", FeatureLive
+      live "/content/editor/snippets", FeatureLive
+      live "/reports/traffic", FeatureLive
+      live "/reports/revenue", FeatureLive
+      live "/help", FeatureLive
+      live "/settings/profile", FeatureLive
+      live "/settings/security", FeatureLive
     end
+  end
+
+  scope "/demo", NavBuddy2DemoWeb do
+    pipe_through :browser
+
+    get "/role/:role", DemoController, :role
+    delete "/sign-out", DemoController, :sign_out
   end
 
   # Other scopes may use custom stacks.
@@ -30,7 +52,7 @@ defmodule NavBuddy2DemoWeb.Router do
   #   pipe_through :api
   # end
 
-  # Enable LiveDashboard and Swoosh mailbox preview in development
+  # Enable LiveDashboard and LiveDashboard in development
   if Application.compile_env(:nav_buddy2_demo, :dev_routes) do
     # If you want to use the LiveDashboard in production, you should put
     # it behind authentication and allow only admins to access it.
@@ -43,7 +65,6 @@ defmodule NavBuddy2DemoWeb.Router do
       pipe_through :browser
 
       live_dashboard "/dashboard", metrics: NavBuddy2DemoWeb.Telemetry
-      forward "/mailbox", Plug.Swoosh.MailboxPreview
     end
   end
 end
