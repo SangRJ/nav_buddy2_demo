@@ -12,44 +12,82 @@ defmodule NavBuddy2DemoWeb.Layouts do
   embed_templates "layouts/*"
 
   @doc """
-  Renders your app layout.
+  Renders the app layout: the NavBuddy2 nav around the page content.
 
-  This function is typically invoked from every template,
-  and it often contains your application menu, sidebar,
-  or similar.
-
-  ## Examples
-
-      <Layouts.app flash={@flash}>
-        <h1>Content</h1>
-      </Layouts.app>
-
+  Used as the `live_session` layout, so `current_user` and `current_path`
+  come from `NavBuddy2DemoWeb.DemoUser` and `NavBuddy2.Hooks`.
   """
   attr :flash, :map, required: true, doc: "the map of flash messages"
-
-  attr :current_scope, :map,
-    default: nil,
-    doc: "the current [scope](https://hexdocs.pm/phoenix/scopes.html)"
-
-  slot :inner_block, required: true
+  attr :current_user, :any, default: nil
+  attr :current_path, :string, default: nil
 
   def app(assigns) do
     ~H"""
     <NavBuddy2.Nav.nav
       sidebars={NavBuddy2DemoWeb.Navigation.sidebars()}
       current_user={@current_user}
-      current_path={URI.parse(@current_request_url).path}
-      layout={@nav_layout}
-      collapsed={@nav_collapsed}
-      active_sidebar_id={@active_sidebar_id}
+      current_path={@current_path}
+      main_class="px-4 py-8 sm:px-6 lg:px-8"
     >
-      <main class="px-4 py-8 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-4xl space-y-4">
-          <.flash_group flash={@flash} />
-          {@inner_content}
+      <:brand>
+        <span class="flex items-center gap-2">
+          <img src={~p"/images/logo.svg"} alt="" class="size-6" />
+          <span class="font-semibold">NavBuddy2</span>
+        </span>
+      </:brand>
+
+      <:header_actions>
+        <.role_switcher current_user={@current_user} current_path={@current_path} />
+        <.theme_toggle />
+      </:header_actions>
+
+      <:user_menu>
+        <div :if={@current_user} class="flex items-center gap-2">
+          <span
+            class="grid size-8 place-items-center rounded-full bg-primary text-xs font-bold text-primary-content"
+            aria-hidden="true"
+          >
+            {NavBuddy2Demo.User.initials(@current_user)}
+          </span>
+          <span class="hidden text-sm font-medium xl:inline">{@current_user.name}</span>
         </div>
-      </main>
+      </:user_menu>
+
+      <div class="mx-auto max-w-4xl space-y-4">
+        <.flash_group flash={@flash} />
+        {@inner_content}
+      </div>
     </NavBuddy2.Nav.nav>
+    """
+  end
+
+  @doc """
+  Switches the demo role. Each link is a plain GET to the role controller,
+  which stores the role in the session and comes back to the current page.
+  """
+  attr :current_user, :any, default: nil
+  attr :current_path, :string, default: nil
+
+  def role_switcher(assigns) do
+    assigns = assign(assigns, :roles, NavBuddy2Demo.User.roles())
+
+    ~H"""
+    <details class="dropdown dropdown-end">
+      <summary class="btn btn-sm btn-ghost gap-1">
+        Role: <strong>{@current_user && @current_user.role}</strong>
+        <.icon name="hero-chevron-down-micro" class="size-4" />
+      </summary>
+      <ul class="menu dropdown-content z-50 mt-2 w-40 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg">
+        <li :for={role <- @roles}>
+          <.link
+            href={~p"/demo/role/#{role}?#{[return_to: @current_path || "/"]}"}
+            class={@current_user && @current_user.role == role && "menu-active"}
+          >
+            {String.capitalize(role)}
+          </.link>
+        </li>
+      </ul>
+    </details>
     """
   end
 
@@ -93,49 +131,6 @@ defmodule NavBuddy2DemoWeb.Layouts do
         <.icon name="hero-arrow-path" class="ml-1 size-3 motion-safe:animate-spin" />
       </.flash>
     </div>
-    """
-  end
-
-  @doc """
-  Layout with navigation sidebar.
-
-  This layout wraps your application content with a navigation sidebar
-  using the NavBuddy2 component.
-
-  ## Examples
-
-      <Layouts.with_nav
-        current_user={@current_user}
-        current_path={@current_path}
-        nav_layout={@nav_layout}
-        nav_collapsed={@nav_collapsed}
-      >
-        <h1>Page Content</h1>
-      </Layouts.with_nav>
-
-  """
-  attr :current_user, :any, required: true
-  attr :current_path, :string, required: true
-  attr :nav_layout, :string, default: "sidebar"
-  attr :nav_collapsed, :boolean, default: false
-  attr :active_sidebar_id, :atom, default: nil
-
-  slot :inner_block, required: true
-
-  def with_nav(assigns) do
-    ~H"""
-    <NavBuddy2.Nav.nav
-      sidebars={NavBuddy2DemoWeb.Navigation.sidebars()}
-      current_user={@current_user}
-      current_path={@current_path}
-      layout={@nav_layout}
-      collapsed={@nav_collapsed}
-      active_sidebar_id={@active_sidebar_id}
-    >
-      <main class="flex-1 p-6">
-        {render_slot(@inner_block)}
-      </main>
-    </NavBuddy2.Nav.nav>
     """
   end
 

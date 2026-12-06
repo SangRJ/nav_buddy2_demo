@@ -9,7 +9,6 @@ defmodule NavBuddy2Demo.Application do
   def start(_type, _args) do
     children = [
       NavBuddy2DemoWeb.Telemetry,
-      NavBuddy2Demo.Repo,
       {DNSCluster, query: Application.get_env(:nav_buddy2_demo, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: NavBuddy2Demo.PubSub},
       # Start a worker by calling: NavBuddy2Demo.Worker.start_link(arg)

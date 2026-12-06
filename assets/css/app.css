@@ -2,32 +2,27 @@
    https://tailwindcss.com/docs/configuration */
 
 @import "tailwindcss" source(none);
+@import "nav_buddy2";
+@import "phoenix-colocated/nav_buddy2_demo/colocated.css";
 @source "../css";
 @source "../js";
 @source "../../lib/nav_buddy2_demo_web";
-@source "../../deps/nav_buddy2/lib";
-
-/* Safelist heroicons used dynamically by NavBuddy2 navigation items.
-   These classes are generated at runtime from atom names like :home, :cog_6_tooth, etc.
-   Add any new icons used in your navigation here. */
-@source inline("hero-home hero-cog-6-tooth hero-squares-2x2 hero-folder hero-user hero-shield-check hero-chevron-left hero-chevron-down hero-search hero-x-mark hero-menu hero-arrow-right hero-magnifying-glass");
+/* Required for Tailwind to automatically pick up changes in colocated CSS files in dev */
+@source "../../_build/dev/phoenix-colocated/nav_buddy2_demo/*/";
 
 /* A Tailwind plugin that makes "hero-#{ICON}" classes available.
    The heroicons installation itself is managed by your mix.exs */
 @plugin "../vendor/heroicons";
 
-/* daisyUI Tailwind Plugin. You can update this file by fetching the latest version with:
-   curl -sLO https://github.com/saadeghi/daisyui/releases/latest/download/daisyui.js
-   Make sure to look at the daisyUI changelog: https://daisyui.com/docs/changelog/ */
-@plugin "../vendor/daisyui" {
+/* daisyUI Tailwind Plugin (the daisyui git dependency in mix.exs). */
+@plugin "daisyui/packages/bundle/daisyui" {
   themes: false;
 }
 
-/* daisyUI theme plugin. You can update this file by fetching the latest version with:
-  curl -sLO https://github.com/saadeghi/daisyui/releases/latest/download/daisyui-theme.js
-  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
-  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
-@plugin "../vendor/daisyui-theme" {
+/* daisyUI theme plugin. We ship with two themes, a light one inspired on Phoenix colors
+   and a dark one inspired on Elixir colors. Build your own at:
+   https://daisyui.com/theme-generator/ */
+@plugin "daisyui/packages/bundle/daisyui-theme" {
   name: "dark";
   default: false;
   prefersdark: true;
@@ -62,7 +57,7 @@
   --noise: 0;
 }
 
-@plugin "../vendor/daisyui-theme" {
+@plugin "daisyui/packages/bundle/daisyui-theme" {
   name: "light";
   default: true;
   prefersdark: false;
@@ -107,8 +102,3 @@
 
 /* Make LiveView wrapper divs transparent for layout */
 [data-phx-session], [data-phx-teleported-src] { display: contents }
-
-/* This file is for your main application CSS */
-
-/* Hide elements with x-cloak until Alpine.js initializes */
-[x-cloak] { display: none !important; }

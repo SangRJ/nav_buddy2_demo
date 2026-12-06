@@ -8,12 +8,11 @@
 import Config
 
 config :nav_buddy2_demo,
-  ecto_repos: [NavBuddy2Demo.Repo],
   generators: [timestamp_type: :utc_datetime]
 
-# config/config.exs
+# NavBuddy2: the demo resolves permissions with a custom resolver. The icon
+# renderer is optional (icons are plain "hero-..." class names).
 config :nav_buddy2,
-  icon_renderer: &NavBuddy2DemoWeb.CoreComponents.icon/1,
   permission_resolver: NavBuddy2Demo.NavPermissions
 
 # Configures the endpoint
@@ -27,14 +26,22 @@ config :nav_buddy2_demo, NavBuddy2DemoWeb.Endpoint,
   pubsub_server: NavBuddy2Demo.PubSub,
   live_view: [signing_salt: "0HklyGhl"]
 
-# Configures the mailer
-#
-# By default it uses the "Local" adapter which stores the emails
-# locally. You can see the emails in your browser, at "/dev/mailbox".
-#
-# For production it's recommended to configure a different adapter
-# at the `config/runtime.exs`.
-config :nav_buddy2_demo, NavBuddy2Demo.Mailer, adapter: Swoosh.Adapters.Local
+# Configure LiveView
+config :phoenix_live_view,
+  # the attribute set on all root tags. Used for Phoenix.LiveView.ColocatedCSS.
+  root_tag_attribute: "phx-r",
+  # The demo has no colocated assets that import from node_modules, so the
+  # Windows symlink warning does not apply.
+  colocated_assets: [disable_symlink_warning: true]
+
+# Where esbuild and tailwind look up bare imports such as `import "nav_buddy2"`.
+node_path = [
+  Path.expand("../deps", __DIR__),
+  Mix.Project.build_path(),
+  # Lets 'import "nav_buddy2"' and '@import "nav_buddy2"' resolve the sibling
+  # ../nav_buddy2 checkout used as a path dependency; not needed with the Hex package.
+  Path.expand("../..", __DIR__)
+]
 
 # Configure esbuild (the version is required)
 config :esbuild,
@@ -43,18 +50,19 @@ config :esbuild,
     args:
       ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
     cd: Path.expand("../assets", __DIR__),
-    env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
+    env: %{"NODE_PATH" => node_path}
   ]
 
 # Configure tailwind (the version is required)
 config :tailwind,
-  version: "4.1.7",
+  version: "4.3.0",
   nav_buddy2_demo: [
     args: ~w(
       --input=assets/css/app.css
       --output=priv/static/assets/css/app.css
     ),
-    cd: Path.expand("..", __DIR__)
+    cd: Path.expand("..", __DIR__),
+    env: %{"NODE_PATH" => node_path}
   ]
 
 # Configures Elixir's Logger
