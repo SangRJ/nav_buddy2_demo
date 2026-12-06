@@ -34,14 +34,9 @@ config :phoenix_live_view,
   # Windows symlink warning does not apply.
   colocated_assets: [disable_symlink_warning: true]
 
-# Where esbuild and tailwind look up bare imports such as `import "nav_buddy2"`.
-node_path = [
-  Path.expand("../deps", __DIR__),
-  Mix.Project.build_path(),
-  # Lets 'import "nav_buddy2"' and '@import "nav_buddy2"' resolve the sibling
-  # ../nav_buddy2 checkout used as a path dependency; not needed with the Hex package.
-  Path.expand("../..", __DIR__)
-]
+# Where esbuild and tailwind look up bare imports such as `import "nav_buddy2"`
+# (deps/nav_buddy2, through its package.json).
+node_path = [Path.expand("../deps", __DIR__), Mix.Project.build_path()]
 
 # Configure esbuild (the version is required)
 config :esbuild,

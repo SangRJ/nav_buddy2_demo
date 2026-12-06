@@ -68,12 +68,7 @@ defmodule NavBuddy2Demo.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
-      # The demo tracks the sibling checkout. Once 0.4.0 is on Hex, switch to:
-      #
-      #     {:nav_buddy2, "~> 0.4.0"}
-      #
-      # (and drop the last NODE_PATH entry in config/config.exs).
-      {:nav_buddy2, path: "../nav_buddy2"}
+      {:nav_buddy2, "~> 0.4.0"}
     ]
   end
 
